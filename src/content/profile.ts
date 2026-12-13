@@ -77,6 +77,19 @@ export const profile = {
   /** Deneyim — en yeni en üstte */
   experience: [
     {
+      role: "Kurucu & Geliştirici",
+      org: "Undustit",
+      type: "Kendi girişimim",
+      period: "Ekim 2026 — Devam ediyor",
+      current: true,
+      link: "https://undustit.com",
+      points: [
+        "Fikirden rafa topluluk atölyesi: insanlar ürün fikri yazıyor, “alırdım” deyip fiyat veriyor; ön satış eşiği dolunca ürün üretiliyor, katkı veren herkes satıştan pay alıyor",
+        "Firmaların satamadığı stoğu “vaka” olarak açtığı model; ilk vaka bir milyon M10 cıvata",
+        "Ürünü tek başıma tasarlayıp geliştirdim: iki dilli statik site, Supabase (Postgres + RLS), Netlify Edge Functions, firma ve yönetim panelleri; Playwright ve SQL testleri CI'da",
+      ],
+    },
+    {
       role: "Yazılım Geliştirme Stajyeri",
       org: "POSINOWA",
       type: "Uzaktan staj",
