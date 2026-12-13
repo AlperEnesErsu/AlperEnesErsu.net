@@ -259,6 +259,18 @@ function FeaturedProject({
               </a>
             )}
 
+            {project.apk && (
+              <a
+                href={project.apk}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-sm font-medium text-on-accent transition-colors hover:bg-accent/90"
+              >
+                APK indir
+                <span aria-hidden>↓</span>
+              </a>
+            )}
+
             {project.demo && (
               <a
                 href={project.demo}

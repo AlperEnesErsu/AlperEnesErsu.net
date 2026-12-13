@@ -45,6 +45,11 @@ export type Project = {
   /** `play` düğmesinin yazısı (varsayılan "Oyna") */
   playLabel?: string;
   /**
+   * Android APK sayfası: son sürüm, değişiklikler ve indirme düğmesi. Flow'da her main
+   * push'unda CI imzalı APK derleyip GitHub Pages'e koyar (Flow/.github/workflows/pages.yml).
+   */
+  apk?: string;
+  /**
    * Bu sitede barınan ve ilerlemeyi tarayıcıda (localStorage) tutan proje: kartta ziyaretçinin kendi
    * ilerlemesi gösterilir. Aynı alan adında olduğu için okunabilir; sunucuya hiçbir şey gitmez.
    */
@@ -159,6 +164,7 @@ const projectList: Project[] = [
     ],
     tech: ["React", "TypeScript", "Capacitor", "Supabase", "Dexie (IndexedDB)", "Gemini"],
     image: "/projects/flow.png",
+    apk: "https://alperenesersu.github.io/Flow/apk/",
     status: "demo-soon",
     featured: true,
     platforms: ["iOS", "Android", "Web"],
