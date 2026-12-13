@@ -77,10 +77,10 @@ const projectList: Project[] = [
     slug: "siberokul",
     simulate: true,
     title: "SiberOkul",
-    tagline: "Sıfırdan DevSecOps mühendisliğine: kendi siber güvenlik okulum",
+    tagline: "Linux'tan buluta 8 bölge, 97 ders: kendime kurduğum DevSecOps okulu",
     description: [
-      "Linux'tan buluta 8 bölge, 97 ders ve her bölgenin sonunda bir sınav. Her gün tek bir oturum açıyorum: unutmak üzere olduğum sorular aralıklı tekrarla geri geliyor, ardından günün dersi (kavram, analoji, terminal görevi, gerçek bir güvenlik olayı), kısa bir “Efsane mi?” kartı ve özet. Telefonda okunacak şekilde tasarlandı; terminal görevlerini bilgisayarda WSL2 + Ubuntu'da yapıyorum.",
-      "Statik bir Astro sitesi: sunucu, veritabanı ve hesap yok, ilerleme tarayıcıda tutuluyor. Aralıklı tekrar, seri, oturum ve sınav mantığı testli saf fonksiyonlarda; içerik şeması ve denetleyicisi bozuk bir dersi yayına çıkmadan yakalıyor. Derslerdeki komutlar gerçek bir Ubuntu'da çalıştırılıp doğrulandı; alınan her karar sitenin “Atölye” bölümünde ne/neden/bedel olarak yazılı.",
+      "Linux, Ağ, Güvenlik temelleri, Git/CI/CD/Docker, Uygulama güvenliği, Pipeline güvenliği, Container/Kubernetes/IaC ve Bulut: 8 bölge, 97 ders, her bölgenin sonunda 18-20 soruluk bir sınav (toplam 149 soru, geçme notu %70). Her gün tek bir oturum açıyorum: ısınma, zamanı gelen tekrar soruları, günün dersi ya da bölge sınavı, bir okuma kartı ve özet. Her derste anında puanlanan bir hızlı kontrol, sık yapılan hatalar, WSL2 + Ubuntu'da yaptığım bir terminal görevi ve her birinde ipucu olan 5 soru var; 50 derste şema, 16 derste gerçek bir güvenlik olayı anlatılıyor. Sınavda yanlış yaptığım sorular da aralıklı tekrara girip sonraki günlerde geri geliyor.",
+      "Yanında 219 terimlik aranabilir bir sözlük ve 56 “Efsane mi?” kartı var: kartta önce kendim tahmin ediyorum, sonra birincil kaynağa dayanan hüküm açılıyor. Statik bir Astro sitesi: sunucu, veritabanı ve hesap yok, ilerleme tarayıcıda tutuluyor ve yedek koduyla başka cihaza taşınıyor. Oturum, aralıklı tekrar ve sınav mantığı Vitest'le test edilen saf fonksiyonlarda; içerik denetleyicisi CI'da bozuk bir dersi yayına çıkmadan yakalıyor. Siteyi yaparken aldığım 12 kararın her biri “Atölye” bölümünde ne/neden/bedel olarak yazılı.",
     ],
     tech: ["Astro", "TypeScript", "Vitest", "Aralıklı tekrar", "WSL2 + Ubuntu", "GitHub Actions"],
     image: "/projects/siberokul.svg",
