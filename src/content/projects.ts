@@ -1,3 +1,8 @@
+import { architectures, type ProjectArchitecture } from "@/content/architecture";
+import { galleries, type GalleryImage } from "@/content/gallery";
+
+export type { ProjectArchitecture, GalleryImage };
+
 export type ProjectStatus =
   | "live"
   | "demo-soon"
@@ -41,10 +46,27 @@ export type Project = {
   /** `play` düğmesinin yazısı (varsayılan "Oyna") */
   playLabel?: string;
   /**
+   * Android APK sayfası: son sürüm, değişiklikler ve indirme düğmesi. Flow'da her main
+   * push'unda CI imzalı APK derleyip GitHub Pages'e koyar (Flow/.github/workflows/pages.yml).
+   */
+  apk?: string;
+  /**
    * Bu sitede barınan ve ilerlemeyi tarayıcıda (localStorage) tutan proje: kartta ziyaretçinin kendi
    * ilerlemesi gösterilir. Aynı alan adında olduğu için okunabilir; sunucuya hiçbir şey gitmez.
    */
   progress?: { storageKey: string; totalLessons: number };
+  /**
+   * Kendine ayrılmış bir simülatörü olan proje (ProjectSimulator.tsx): kartta "Deneyimle" düğmesi
+   * onu açar. Canlıdaki projelerde yok; onların zaten canlı bağlantısı var.
+   */
+  simulate?: boolean;
+  /** Mimari penceresinin içeriği (src/content/architecture.ts'ten slug ile eklenir). */
+  architecture?: ProjectArchitecture;
+  /**
+   * Ekran görüntüleri (src/content/gallery.ts'ten slug ile eklenir). İlk eleman kapak olur;
+   * galeri yoksa `image` tek başına gösterilir.
+   */
+  gallery?: GalleryImage[];
   status: ProjectStatus;
   featured: boolean;
   platforms?: string[];
@@ -64,14 +86,14 @@ export const FUSE_AND_FALL_URL = "/oyunlar/fuse-and-fall/index.html";
  * SezAI 84, Aetheria 40, GitShield 33, bu site 23, SezAI Mobile 9, NeKiBuKi 4, Sweeply 3,
  * Posinowa 1, AISigner 1 PR · Hastane 39, LogSentry 35, KitapYurdu 10, Aloah 5 commit.
  */
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
     slug: "siberokul",
     title: "SiberOkul",
-    tagline: "Sıfırdan DevSecOps mühendisliğine: kendi siber güvenlik okulum",
+    tagline: "Linux'tan buluta 8 bölge, 97 ders: kendime kurduğum DevSecOps okulu",
     description: [
-      "Linux'tan buluta 8 bölge, 97 ders ve her bölgenin sonunda bir sınav. Her gün tek bir oturum açıyorum: unutmak üzere olduğum sorular aralıklı tekrarla geri geliyor, ardından günün dersi (kavram, analoji, terminal görevi, gerçek bir güvenlik olayı), kısa bir “Efsane mi?” kartı ve özet. Telefonda okunacak şekilde tasarlandı; terminal görevlerini bilgisayarda WSL2 + Ubuntu'da yapıyorum.",
-      "Statik bir Astro sitesi: sunucu, veritabanı ve hesap yok, ilerleme tarayıcıda tutuluyor. Aralıklı tekrar, seri, oturum ve sınav mantığı testli saf fonksiyonlarda; içerik şeması ve denetleyicisi bozuk bir dersi yayına çıkmadan yakalıyor. Derslerdeki komutlar gerçek bir Ubuntu'da çalıştırılıp doğrulandı; alınan her karar sitenin “Atölye” bölümünde ne/neden/bedel olarak yazılı.",
+      "Linux, Ağ, Güvenlik temelleri, Git/CI/CD/Docker, Uygulama güvenliği, Pipeline güvenliği, Container/Kubernetes/IaC ve Bulut: 8 bölge, 97 ders, her bölgenin sonunda 18-20 soruluk bir sınav (toplam 149 soru, geçme notu %70). Her gün tek bir oturum açıyorum: ısınma, zamanı gelen tekrar soruları, günün dersi ya da bölge sınavı, bir okuma kartı ve özet. Her derste anında puanlanan bir hızlı kontrol, sık yapılan hatalar, WSL2 + Ubuntu'da yaptığım bir terminal görevi ve her birinde ipucu olan 5 soru var; 50 derste şema, 16 derste gerçek bir güvenlik olayı anlatılıyor. Sınavda yanlış yaptığım sorular da aralıklı tekrara girip sonraki günlerde geri geliyor.",
+      "Yanında 219 terimlik aranabilir bir sözlük ve 56 “Efsane mi?” kartı var: kartta önce kendim tahmin ediyorum, sonra birincil kaynağa dayanan hüküm açılıyor. Statik bir Astro sitesi: sunucu, veritabanı ve hesap yok, ilerleme tarayıcıda tutuluyor ve yedek koduyla başka cihaza taşınıyor. Oturum, aralıklı tekrar ve sınav mantığı Vitest'le test edilen saf fonksiyonlarda; içerik denetleyicisi CI'da bozuk bir dersi yayına çıkmadan yakalıyor. Siteyi yaparken aldığım 12 kararın her biri “Atölye” bölümünde ne/neden/bedel olarak yazılı.",
     ],
     tech: ["Astro", "TypeScript", "Vitest", "Aralıklı tekrar", "WSL2 + Ubuntu", "GitHub Actions"],
     image: "/projects/siberokul.svg",
@@ -139,6 +161,7 @@ export const projects: Project[] = [
   },
   {
     slug: "flow",
+    simulate: true,
     title: "Flow",
     tagline: "Hedef, alışkanlık ve odak takibini birleştiren verimlilik uygulaması",
     description: [
@@ -147,6 +170,7 @@ export const projects: Project[] = [
     ],
     tech: ["React", "TypeScript", "Capacitor", "Supabase", "Dexie (IndexedDB)", "Gemini"],
     image: "/projects/flow.png",
+    apk: "https://alperenesersu.github.io/Flow/apk/",
     status: "demo-soon",
     featured: true,
     platforms: ["iOS", "Android", "Web"],
@@ -154,6 +178,7 @@ export const projects: Project[] = [
   },
   {
     slug: "scrapemind",
+    simulate: true,
     title: "ScrapeMind",
     tagline: "Makale, haber, video ve patentlerden AI destekli kişisel bilgi özeti",
     description: [
@@ -171,6 +196,7 @@ export const projects: Project[] = [
   },
   {
     slug: "sezai",
+    simulate: true,
     title: "SezAI",
     tagline: "Yapay zekâ destekli bitki hastalığı teşhisi",
     description: [
@@ -236,6 +262,7 @@ export const projects: Project[] = [
   },
   {
     slug: "sezai-mobile",
+    simulate: true,
     title: "SezAI Mobile",
     tagline: "SezAI'nin React Native mobil uygulaması",
     description: [
@@ -299,6 +326,7 @@ export const projects: Project[] = [
   },
   {
     slug: "aisigner",
+    simulate: true,
     title: "AISigner",
     tagline: "Öğrenci–mentör eşleştirme ve öğrenme yol haritası platformu",
     description: [
@@ -317,11 +345,11 @@ export const projects: Project[] = [
   {
     slug: "hospital-system",
     title: "Hospital Management System",
-    tagline: "Hasta kayıt, randevu ve idari süreç yönetimi (üniversite projesi)",
+    tagline: "Veri yapılarıyla hasta kaydı, tedavi sırası ve taburcu geçmişi (üniversite projesi)",
     description: [
-      "Hasta bakımı, tıbbi kayıtlar, randevular ve idari iş akışlarını ele alan kapsamlı bir hastane yönetim sistemi tasarımı ve uygulaması. Nesne yönelimli programlama ilkeleri ve veritabanı tasarımı iyi uygulamalarıyla, üniversite dersi kapsamında geliştirdim.",
+      "CENG 201 (Veri Yapıları) dersi için yazdığım Java konsol uygulaması. Hazır koleksiyonlar yerine kendi yazdığım bağlı liste, öncelikli kuyruk ve yığınla hasta kaydını, tedavi sırasını ve taburcu geçmişini yönetiyor; acil hastalar sırayı atlıyor, hastaya ID ile HashMap üzerinden O(1) erişiliyor.",
     ],
-    tech: ["Java", "OOP", "HTML", "UI Tasarımı"],
+    tech: ["Java", "Veri Yapıları", "OOP"],
     image: "/projects/hospital-system.png",
     github: "https://github.com/AlperEnesErsu/Ceng201_HW_Assignment",
     status: "open-source",
@@ -347,6 +375,7 @@ export const projects: Project[] = [
   },
   {
     slug: "kitapyurdu-redesign",
+    simulate: true,
     title: "KitapYurdu Redesign",
     tagline: "AI kitap uyum analizli hi-fi interaktif prototip",
     description: [
@@ -364,10 +393,11 @@ export const projects: Project[] = [
   },
   {
     slug: "aloah",
+    simulate: true,
     title: "Aloah",
     tagline: "Toplulukları ve yerel esnafı buluşturan mobil uygulama",
     description: [
-      "Yerel işletmeleri ve toplulukları; etkileşim ve karşılıklı destek için bir araya getiren bir mobil uygulama. Flutter ile iOS ve Android için arayüzü geliştirdim, gerçek zamanlı veri yönetimi için Firebase backend'ini entegre ettim.",
+      "Yerel işletmeleri ve toplulukları; etkileşim ve karşılıklı destek için bir araya getiren bir mobil uygulama. Flutter ile iOS ve Android için arayüzü geliştirdim; ana sayfadaki mekân listesi Firebase Firestore'dan canlı geliyor, diğer ekranlar şimdilik örnek veriyle çalışıyor.",
       "Takımla iteratif geliştirme döngülerinde çalıştım.",
     ],
     tech: ["Flutter", "Dart", "Firebase"],
@@ -378,3 +408,16 @@ export const projects: Project[] = [
     categories: ["Mobil"],
   },
 ];
+
+/**
+ * Mimari içerikleri ve galeriler slug ile projelere eklenir; karşılığı olmayan projede alan boş kalır.
+ */
+export const projects: Project[] = projectList.map((project) => {
+  const architecture = architectures[project.slug];
+  const gallery = galleries[project.slug];
+  return {
+    ...project,
+    ...(architecture ? { architecture } : {}),
+    ...(gallery && gallery.length > 0 ? { gallery } : {}),
+  };
+});

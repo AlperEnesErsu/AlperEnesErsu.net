@@ -2,6 +2,7 @@ import { Section } from "@/components/sections/Section";
 import { Reveal } from "@/components/motion/Reveal";
 import { GameRequestForm } from "@/components/sections/GameRequestForm";
 import { FUSE_AND_FALL_URL } from "@/content/projects";
+import { galleries } from "@/content/gallery";
 
 const features = [
   "Dokuz şehir, 90+ görev; her şehrin finalinde bir simge yapı",
@@ -10,28 +11,28 @@ const features = [
   "Kurulum yok, hesap yok; ilk açılıştan sonra internetsiz çalışır",
 ];
 
-const shots = [
-  { src: "/projects/fuse-and-fall-menu.jpg", alt: "Fuse & Fall ana menüsü" },
-  { src: "/projects/fuse-and-fall-placing.jpg", alt: "Şarj yerleştirme" },
-  { src: "/projects/fuse-and-fall-collapse.jpg", alt: "Yapı çöküyor" },
-];
+/** Projeler galerisindeki yatay ekranlar: kapak (çöküş anı), şarj yerleştirme, Tokyo. */
+const ff = galleries["fuse-and-fall"] ?? [];
+const shots = [ff[0], ff[1], ff[3]].filter(Boolean);
 
 export function Games() {
   return (
     <Section id="games" eyebrow="04 — Oyunlar" title="Oyunlar">
       <Reveal>
         <article className="grid items-center gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12">
-          <div className="grid grid-cols-3 gap-3">
-            {shots.map((shot) => (
+          <div className="grid grid-cols-2 gap-3">
+            {shots.map((shot, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 key={shot.src}
                 src={shot.src}
                 alt={shot.alt}
                 loading="lazy"
-                width={360}
-                height={640}
-                className="aspect-[9/16] w-full rounded-xl border border-border bg-surface object-cover card-elevated"
+                width={1600}
+                height={900}
+                className={`aspect-video w-full rounded-xl border border-border bg-surface object-cover card-elevated ${
+                  i === 0 ? "col-span-2" : ""
+                }`}
               />
             ))}
           </div>
