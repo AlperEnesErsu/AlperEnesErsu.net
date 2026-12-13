@@ -1,3 +1,7 @@
+import { architectures, type ProjectArchitecture } from "@/content/architecture";
+
+export type { ProjectArchitecture };
+
 export type ProjectStatus =
   | "live"
   | "demo-soon"
@@ -45,6 +49,10 @@ export type Project = {
    * ilerlemesi gösterilir. Aynı alan adında olduğu için okunabilir; sunucuya hiçbir şey gitmez.
    */
   progress?: { storageKey: string; totalLessons: number };
+  /** Canlı ya da oynanabilir proje: kartta "Deneyimle" düğmesi simülatörü açar. */
+  simulate?: boolean;
+  /** Mimari penceresinin içeriği (src/content/architecture.ts'ten slug ile eklenir). */
+  architecture?: ProjectArchitecture;
   status: ProjectStatus;
   featured: boolean;
   platforms?: string[];
@@ -64,9 +72,10 @@ export const FUSE_AND_FALL_URL = "/oyunlar/fuse-and-fall/index.html";
  * SezAI 84, Aetheria 40, GitShield 33, bu site 23, SezAI Mobile 9, NeKiBuKi 4, Sweeply 3,
  * Posinowa 1, AISigner 1 PR · Hastane 39, LogSentry 35, KitapYurdu 10, Aloah 5 commit.
  */
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
     slug: "siberokul",
+    simulate: true,
     title: "SiberOkul",
     tagline: "Sıfırdan DevSecOps mühendisliğine: kendi siber güvenlik okulum",
     description: [
@@ -87,6 +96,7 @@ export const projects: Project[] = [
   },
   {
     slug: "undustit",
+    simulate: true,
     title: "Undustit",
     tagline: "Fikirden rafa: topluluğun birlikte ürün geliştirdiği atölye",
     description: [
@@ -105,6 +115,7 @@ export const projects: Project[] = [
   },
   {
     slug: "fuse-and-fall",
+    simulate: true,
     title: "Fuse & Fall",
     tagline: "Fizik tabanlı, çevrimdışı oynanan kontrollü yıkım bulmacası",
     description: [
@@ -123,6 +134,7 @@ export const projects: Project[] = [
   },
   {
     slug: "gms-toptan",
+    simulate: true,
     title: "GMS Toptan",
     tagline: "Toptancı firma için sipariş, katalog ve yönetim platformu",
     description: [
@@ -317,11 +329,11 @@ export const projects: Project[] = [
   {
     slug: "hospital-system",
     title: "Hospital Management System",
-    tagline: "Hasta kayıt, randevu ve idari süreç yönetimi (üniversite projesi)",
+    tagline: "Veri yapılarıyla hasta kaydı, tedavi sırası ve taburcu geçmişi (üniversite projesi)",
     description: [
-      "Hasta bakımı, tıbbi kayıtlar, randevular ve idari iş akışlarını ele alan kapsamlı bir hastane yönetim sistemi tasarımı ve uygulaması. Nesne yönelimli programlama ilkeleri ve veritabanı tasarımı iyi uygulamalarıyla, üniversite dersi kapsamında geliştirdim.",
+      "CENG 201 (Veri Yapıları) dersi için yazdığım Java konsol uygulaması. Hazır koleksiyonlar yerine kendi yazdığım bağlı liste, öncelikli kuyruk ve yığınla hasta kaydını, tedavi sırasını ve taburcu geçmişini yönetiyor; acil hastalar sırayı atlıyor, hastaya ID ile HashMap üzerinden O(1) erişiliyor.",
     ],
-    tech: ["Java", "OOP", "HTML", "UI Tasarımı"],
+    tech: ["Java", "Veri Yapıları", "OOP"],
     image: "/projects/hospital-system.png",
     github: "https://github.com/AlperEnesErsu/Ceng201_HW_Assignment",
     status: "open-source",
@@ -367,7 +379,7 @@ export const projects: Project[] = [
     title: "Aloah",
     tagline: "Toplulukları ve yerel esnafı buluşturan mobil uygulama",
     description: [
-      "Yerel işletmeleri ve toplulukları; etkileşim ve karşılıklı destek için bir araya getiren bir mobil uygulama. Flutter ile iOS ve Android için arayüzü geliştirdim, gerçek zamanlı veri yönetimi için Firebase backend'ini entegre ettim.",
+      "Yerel işletmeleri ve toplulukları; etkileşim ve karşılıklı destek için bir araya getiren bir mobil uygulama. Flutter ile iOS ve Android için arayüzü geliştirdim; ana sayfadaki mekân listesi Firebase Firestore'dan canlı geliyor, diğer ekranlar şimdilik örnek veriyle çalışıyor.",
       "Takımla iteratif geliştirme döngülerinde çalıştım.",
     ],
     tech: ["Flutter", "Dart", "Firebase"],
@@ -378,3 +390,9 @@ export const projects: Project[] = [
     categories: ["Mobil"],
   },
 ];
+
+/** Mimari içerikleri slug ile projelere eklenir; içeriği olmayan projede alan boş kalır. */
+export const projects: Project[] = projectList.map((project) => {
+  const architecture = architectures[project.slug];
+  return architecture ? { ...project, architecture } : project;
+});

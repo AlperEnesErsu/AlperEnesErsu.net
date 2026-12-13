@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ProjectProgress } from "@/components/sections/ProjectProgress";
@@ -14,6 +15,36 @@ import {
 } from "@/content/projects";
 import { type RepoStats } from "@/lib/github";
 import { ProjectSimulator } from "@/components/sections/ProjectSimulator";
+import { ProjectArchitecturePanel } from "@/components/sections/ProjectArchitecturePanel";
+
+/** Kart hangi pencereyi açar: canlı projede simülatör, diğerlerinde mimari anlatımı. */
+type PanelMode = "simulate" | "architecture";
+
+function panelModeOf(project: Project): PanelMode | null {
+  if (project.simulate) return "simulate";
+  if (project.architecture) return "architecture";
+  return null;
+}
+
+type OpenPanel = (project: Project, mode: PanelMode) => void;
+
+function ArrowIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
 
 const statusLabel: Record<ProjectStatus, string> = {
   live: "Canlıda",
@@ -120,13 +151,14 @@ function FeaturedProject({
   project,
   stats,
   flip,
-  onSimulate,
+  onOpen,
 }: {
   project: Project;
   stats: RepoStats | null;
   flip: boolean;
-  onSimulate: (project: Project) => void;
+  onOpen: OpenPanel;
 }) {
+  const mode = panelModeOf(project);
   // Telefonda kart kısa kalsın: ilk paragraf birkaç satırla, kalanı "Devamını oku" ile açılır.
   const [acik, setAcik] = useState(false);
   const fazlaEtiket = Math.max(0, project.tech.length - 4);
@@ -205,24 +237,17 @@ function FeaturedProject({
           </ul>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <button
-              onClick={() => onSimulate(project)}
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-5 text-sm font-medium text-accent transition-colors hover:bg-accent/15 cursor-pointer"
-            >
-              <span>Deneyimle</span>
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
+            {mode && (
+              <button
+                type="button"
+                onClick={() => onOpen(project, mode)}
+                aria-haspopup="dialog"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-5 text-sm font-medium text-accent transition-colors hover:bg-accent/15 cursor-pointer"
               >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
+                <span>{mode === "simulate" ? "Deneyimle" : "Mimari"}</span>
+                <ArrowIcon />
+              </button>
+            )}
 
             {project.play && (
               <a
@@ -268,17 +293,23 @@ function FeaturedProject({
 function ArchiveCard({
   project,
   stats,
-  onSimulate,
+  onOpen,
 }: {
   project: Project;
   stats: RepoStats | null;
-  onSimulate: (project: Project) => void;
+  onOpen: OpenPanel;
 }) {
+  const mode = panelModeOf(project);
+  // Açacak penceresi olmayan kart tıklanabilir görünmez.
+  const Card = mode ? "button" : "div";
   return (
-    <button
-      type="button"
-      onClick={() => onSimulate(project)}
-      className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface card-elevated p-5 text-left transition-colors hover:border-accent/40 hover:bg-surface cursor-pointer group"
+    <Card
+      {...(mode
+        ? { type: "button" as const, onClick: () => onOpen(project, mode), "aria-haspopup": "dialog" as const }
+        : {})}
+      className={`flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface card-elevated p-5 text-left transition-colors group ${
+        mode ? "hover:border-accent/40 hover:bg-surface cursor-pointer" : ""
+      }`}
     >
       {project.image && (
         <div className="relative -mx-5 -mt-5 mb-4 aspect-video overflow-hidden rounded-t-2xl border-b border-border bg-surface-2 w-[calc(100%+2.5rem)]">
@@ -303,7 +334,7 @@ function ArchiveCard({
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()} // don't open simulator when github is clicked
+            onClick={(e) => e.stopPropagation()} // GitHub'a tıklanınca pencere açılmasın
             className="text-muted hover:text-foreground transition-colors"
             aria-label={`${project.title} GitHub reposu`}
           >
@@ -325,9 +356,17 @@ function ArchiveCard({
             </li>
           ))}
         </ul>
-        <Stats stats={stats} />
+        <span className="inline-flex items-center gap-3">
+          <Stats stats={stats} />
+          {mode && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/5 px-2.5 py-0.5 text-xs font-medium text-accent">
+              {mode === "simulate" ? "Deneyimle" : "Mimari"}
+              <ArrowIcon />
+            </span>
+          )}
+        </span>
       </div>
-    </button>
+    </Card>
   );
 }
 
@@ -336,7 +375,15 @@ type ProjectsClientProps = {
 };
 
 export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
-  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [active, setActive] = useState<{ project: Project; mode: PanelMode } | null>(null);
+  const openPanel: OpenPanel = (project, mode) => setActive({ project, mode });
+  // Pencereler body'ye taşınır: bölüm kapsayıcısının `relative z-10` yığın bağlamı içinde
+  // kalınca sabit üst menü (z-50) pencerenin üstüne çıkıyordu. Sunucuda body yok.
+  const onClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const [filter, setFilter] = useState<ProjectCategory | "Tümü">("Tümü");
 
@@ -374,7 +421,7 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
                 project={project}
                 stats={statsBySlug[project.slug] ?? null}
                 flip={i % 2 === 1}
-                onSimulate={setActiveProject}
+                onOpen={openPanel}
               />
             ))}
           </div>
@@ -388,7 +435,7 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
             project={project}
             stats={statsBySlug[project.slug] ?? null}
             flip={i % 2 === 1}
-            onSimulate={setActiveProject}
+            onOpen={openPanel}
           />
         ))}
       </div>
@@ -448,7 +495,7 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
                   <ArchiveCard
                     project={project}
                     stats={statsBySlug[project.slug] ?? null}
-                    onSimulate={setActiveProject}
+                    onOpen={openPanel}
                   />
                 </motion.div>
               ))}
@@ -468,14 +515,27 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
         </>
       )}
 
-      <AnimatePresence>
-        {activeProject && (
-          <ProjectSimulator
-            project={activeProject}
-            onClose={() => setActiveProject(null)}
-          />
+      {onClient &&
+        createPortal(
+          <AnimatePresence>
+            {active?.mode === "simulate" && (
+              <ProjectSimulator
+                key={active.project.slug}
+                project={active.project}
+                onClose={() => setActive(null)}
+              />
+            )}
+            {active?.mode === "architecture" && active.project.architecture && (
+              <ProjectArchitecturePanel
+                key={active.project.slug}
+                project={active.project}
+                architecture={active.project.architecture}
+                onClose={() => setActive(null)}
+              />
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }
