@@ -26,12 +26,12 @@ export const galleries: Record<string, GalleryImage[]> = {
     { src: "/projects/undustit/05.png", alt: "Vakalar: depoda kalan stoklara yeni ürün arayan firmalar" },
   ],
   "fuse-and-fall": [
-    { src: "/projects/fuse-and-fall/01.jpg", alt: "Oyun içi: Fitil ve Bomba görevinde kule çökerken patlama anı" },
-    { src: "/projects/fuse-and-fall/02.jpg", alt: "Ana menü: devam et, operasyonlar, günlük görev ve serbest şantiye" },
-    { src: "/projects/fuse-and-fall/03.jpg", alt: "Operasyon sahaları: Ankara'dan başlayan şehir seçimi" },
-    { src: "/projects/fuse-and-fall/04.jpg", alt: "Şarj yerleştirme: ateşleme gecikmesi zaman çizelgesi" },
-    { src: "/projects/fuse-and-fall/05.jpg", alt: "Ankara Kızılay görevi: gece sahnesinde kontrollü yıkım" },
-    { src: "/projects/fuse-and-fall/06.jpg", alt: "Yıkım raporu: yıldızlar, kullanılan şarj, yıkım oranı ve süre" },
+    { src: "/projects/fuse-and-fall/01.jpg", alt: "Roma, Mermer Sütunlar görevi: iki şarj patlarken sütunlar kırılıyor, yapı gündüz gökyüzü altında çöküyor" },
+    { src: "/projects/fuse-and-fall/02.jpg", alt: "Londra, Kule Köprüsü görevi: iki kulenin dibine ve köprüdeki aracın yoluna konan üç şarj, üstte ateşleme gecikmesi çizelgesi" },
+    { src: "/projects/fuse-and-fall/03.jpg", alt: "Operasyon sahaları: Ankara, Paris, Londra, Roma ve Tokyo şehir kartları, her birinde yıldız ilerlemesi" },
+    { src: "/projects/fuse-and-fall/04.jpg", alt: "Tokyo, İki Durak görevi: tren köprüsünün altındaki iki ahşap yapı art arda patlıyor, arkada Fuji Dağı" },
+    { src: "/projects/fuse-and-fall/05.jpg", alt: "Yıkım raporu: Paris Cam Teras görevinde üç yıldızlı mükemmel çöküş, kazanılan hurda ve görev ölçütleri" },
+    { src: "/projects/fuse-and-fall/06.jpg", alt: "Serbest Şantiye, İstanbul: dört şarjla yıkılan betonarme apartman kendi üstüne çöküyor, arkada Boğaz Köprüsü ve Galata Kulesi" },
   ],
   "gms-toptan": [
     { src: "/projects/gms-toptan/01.png", alt: "Ürün kataloğu: kategori, stok ve fiyat filtreleri, toptan birim fiyatlar" },
