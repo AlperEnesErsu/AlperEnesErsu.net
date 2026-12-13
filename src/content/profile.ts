@@ -19,7 +19,7 @@ export const profile = {
   highlights: [
     { value: "15+", label: "proje" },
     { value: "2", label: "staj deneyimi" },
-    { value: "1", label: "canlıdaki müşteri projesi" },
+    { value: "2", label: "canlıdaki müşteri projesi" },
   ],
 
   /** Özgeçmiş (public/ altında) */
