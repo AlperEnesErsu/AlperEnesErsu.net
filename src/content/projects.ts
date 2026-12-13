@@ -1,6 +1,7 @@
 import { architectures, type ProjectArchitecture } from "@/content/architecture";
+import { galleries, type GalleryImage } from "@/content/gallery";
 
-export type { ProjectArchitecture };
+export type { ProjectArchitecture, GalleryImage };
 
 export type ProjectStatus =
   | "live"
@@ -54,10 +55,18 @@ export type Project = {
    * ilerlemesi gösterilir. Aynı alan adında olduğu için okunabilir; sunucuya hiçbir şey gitmez.
    */
   progress?: { storageKey: string; totalLessons: number };
-  /** Canlı ya da oynanabilir proje: kartta "Deneyimle" düğmesi simülatörü açar. */
+  /**
+   * Kendine ayrılmış bir simülatörü olan proje (ProjectSimulator.tsx): kartta "Deneyimle" düğmesi
+   * onu açar. Canlıdaki projelerde yok; onların zaten canlı bağlantısı var.
+   */
   simulate?: boolean;
   /** Mimari penceresinin içeriği (src/content/architecture.ts'ten slug ile eklenir). */
   architecture?: ProjectArchitecture;
+  /**
+   * Ekran görüntüleri (src/content/gallery.ts'ten slug ile eklenir). İlk eleman kapak olur;
+   * galeri yoksa `image` tek başına gösterilir.
+   */
+  gallery?: GalleryImage[];
   status: ProjectStatus;
   featured: boolean;
   platforms?: string[];
@@ -80,7 +89,6 @@ export const FUSE_AND_FALL_URL = "/oyunlar/fuse-and-fall/index.html";
 const projectList: Project[] = [
   {
     slug: "siberokul",
-    simulate: true,
     title: "SiberOkul",
     tagline: "Linux'tan buluta 8 bölge, 97 ders: kendime kurduğum DevSecOps okulu",
     description: [
@@ -101,7 +109,6 @@ const projectList: Project[] = [
   },
   {
     slug: "undustit",
-    simulate: true,
     title: "Undustit",
     tagline: "Fikirden rafa: topluluğun birlikte ürün geliştirdiği atölye",
     description: [
@@ -120,7 +127,6 @@ const projectList: Project[] = [
   },
   {
     slug: "fuse-and-fall",
-    simulate: true,
     title: "Fuse & Fall",
     tagline: "Fizik tabanlı, çevrimdışı oynanan kontrollü yıkım bulmacası",
     description: [
@@ -139,7 +145,6 @@ const projectList: Project[] = [
   },
   {
     slug: "gms-toptan",
-    simulate: true,
     title: "GMS Toptan",
     tagline: "Toptancı firma için sipariş, katalog ve yönetim platformu",
     description: [
@@ -156,6 +161,7 @@ const projectList: Project[] = [
   },
   {
     slug: "flow",
+    simulate: true,
     title: "Flow",
     tagline: "Hedef, alışkanlık ve odak takibini birleştiren verimlilik uygulaması",
     description: [
@@ -172,6 +178,7 @@ const projectList: Project[] = [
   },
   {
     slug: "scrapemind",
+    simulate: true,
     title: "ScrapeMind",
     tagline: "Makale, haber, video ve patentlerden AI destekli kişisel bilgi özeti",
     description: [
@@ -189,6 +196,7 @@ const projectList: Project[] = [
   },
   {
     slug: "sezai",
+    simulate: true,
     title: "SezAI",
     tagline: "Yapay zekâ destekli bitki hastalığı teşhisi",
     description: [
@@ -254,6 +262,7 @@ const projectList: Project[] = [
   },
   {
     slug: "sezai-mobile",
+    simulate: true,
     title: "SezAI Mobile",
     tagline: "SezAI'nin React Native mobil uygulaması",
     description: [
@@ -317,6 +326,7 @@ const projectList: Project[] = [
   },
   {
     slug: "aisigner",
+    simulate: true,
     title: "AISigner",
     tagline: "Öğrenci–mentör eşleştirme ve öğrenme yol haritası platformu",
     description: [
@@ -365,6 +375,7 @@ const projectList: Project[] = [
   },
   {
     slug: "kitapyurdu-redesign",
+    simulate: true,
     title: "KitapYurdu Redesign",
     tagline: "AI kitap uyum analizli hi-fi interaktif prototip",
     description: [
@@ -382,6 +393,7 @@ const projectList: Project[] = [
   },
   {
     slug: "aloah",
+    simulate: true,
     title: "Aloah",
     tagline: "Toplulukları ve yerel esnafı buluşturan mobil uygulama",
     description: [
@@ -397,8 +409,15 @@ const projectList: Project[] = [
   },
 ];
 
-/** Mimari içerikleri slug ile projelere eklenir; içeriği olmayan projede alan boş kalır. */
+/**
+ * Mimari içerikleri ve galeriler slug ile projelere eklenir; karşılığı olmayan projede alan boş kalır.
+ */
 export const projects: Project[] = projectList.map((project) => {
   const architecture = architectures[project.slug];
-  return architecture ? { ...project, architecture } : project;
+  const gallery = galleries[project.slug];
+  return {
+    ...project,
+    ...(architecture ? { architecture } : {}),
+    ...(gallery && gallery.length > 0 ? { gallery } : {}),
+  };
 });

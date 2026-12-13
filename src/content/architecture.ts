@@ -1,5 +1,5 @@
 /**
- * Projeler bölümündeki "Mimari" penceresinin içeriği: canlı/oynanabilir olmayan projeler için
+ * Projeler bölümündeki "Mimari" penceresinin içeriği: her proje için
  * mimarinin kısa anlatımı. Her madde projenin kaynak kodundan ve belgelerinden (README,
  * ARCHITECTURE.md, ADR'ler, yapılandırma) çıkarıldı. Kaynakta açıkça yazmayan, koddan
  * çıkarsanan iddialar "(çıkarım)" etiketini taşır.
@@ -428,6 +428,138 @@ export const architectures: Record<string, ProjectArchitecture> = {
         secim: "State kütüphanesi yok, setState",
         neden: "Küçük prototip (çıkarım)",
         bedel: "Ekranlar arası veri paylaşımı zor",
+      },
+    ],
+  },
+  siberokul: {
+    ozet: "Statik Astro sitesi: içerik şemayla denetlenen Markdown'da, mantık testli saf fonksiyonlarda, ilerleme tarayıcıda; sunucu, veritabanı ve hesap yok.",
+    katmanlar: [
+      "İçerik — her ders, sınav, efsane ve Atölye kaydı bir Markdown dosyası",
+      "Şema — content.config.ts; eksik ya da hatalı alan build'i durdurur",
+      "src/lib — saf mantık: aralıklı tekrar, seri, günlük oturum, sınav, yedek kodu; Vitest'le test edilir",
+      "src/scripts — tarayıcıda çalışan kod; lib'i sayfalara bağlar, ilerlemeyi localStorage'da tutar",
+      "CI — içerik denetleyicisi, astro check + testler ve build; her push ve PR'da",
+      "Portföy kopyası — npm run portfolio, /siberokul tabanıyla derleyip bu sitenin public/siberokul/ klasörüne yazar",
+    ],
+    kararlar: [
+      {
+        secim: "Statik site: Astro + Markdown, sunucu yok",
+        neden: "Ders eklemek bir dosya eklemek kadar basit olsun; sunucusuz sitenin saldırı yüzeyi küçük",
+        bedel: "İlerleme sunucuda tutulamaz; cihazlar arası taşıma elle yapılır",
+      },
+      {
+        secim: "İlerleme localStorage'da, yedek koduyla taşınır",
+        neden: "Veritabanısız basitlik; yedek kodu veri kaybını, 'önce bütün soruları puanla' kapısı boş 'bitirdim'i önler",
+        bedel: "Başka cihaza geçerken kod elle taşınır; tarayıcı verisi silinirse son yedekten sonrası gider",
+      },
+      {
+        secim: "Testler yalnız hesap yapan koda (src/lib)",
+        neden: "Hesap kodu bozulunca sessizce yanlış sonuç verir; sayfa bozulursa açınca görülür",
+        bedel: "Sayfa düzenindeki bozulmayı test yakalamaz",
+      },
+      {
+        secim: "Build'den önce ayrı içerik denetleyicisi",
+        neden: "Build ilk hatada durur; denetleyici bütün sorunları tek seferde listeler",
+        bedel: "Şemanın en sık bozulan kuralları iki yerde yazılı; asıl kapı yine build",
+      },
+    ],
+  },
+  undustit: {
+    ozet: "Derleme adımı olmayan iki dilli statik site; veri Supabase'de (Postgres + RLS + anonim oturum), Netlify Edge Function'lar sayfa başlığını sunucuda yazar.",
+    katmanlar: [
+      "Sayfalar — düz HTML; her yazı tr.js/en.js sözlüğünden data-t anahtarıyla gelir",
+      "assets/ud — sırayla yüklenen dört düz betik: temel (metin, ticari şartlar, Supabase istemcisi), depo, arayüz, hareket",
+      "Supabase — sırayla çalışan, yeniden çalıştırılabilir SQL migration'lar; RLS, günlük sınırlar trigger'la, e-posta için Edge Function'lar",
+      "Netlify Edge Functions — paylaşılan fikrin kendi önizlemesi; ?dil=en sayfasının İngilizce başlığı",
+      "Paneller — firma paneli ve yönetim (vakalar, içerik denetimi, rapor); ayrı veri katmanı assets/veri.js",
+      "Testler — Playwright (masaüstü + telefon, yerel modda), SQL erişim testleri, Edge testi; her PR'da CI",
+    ],
+    kararlar: [
+      {
+        secim: "Derleme yok, ES modülü yok: düz betikler adlarını window.UD_IC ile paylaşır",
+        neden: "Sayfalar ortak betiği hemen ardından satır içi çağırıyor; ertelenen modüller bu sırayı bozardı",
+        bedel: "Yükleme sırası elle korunur; her dosya aldığı adları başında listeler",
+      },
+      {
+        secim: "Ziyaretçi anonim oturumla yazar, RLS yalnız kendi satırlarına izin verir",
+        neden: "Hesap açmadan katılım; her tarayıcı bir kişi sayılır",
+        bedel: "Tarayıcı verisini silen yeni biri sayılır; anonim oturum CAPTCHA belirteciyle açılıyor",
+      },
+      {
+        secim: "Gizli alanlar sütun bazında okuma hakkıyla kapatıldı",
+        neden: "RLS satırı korur, sütun gizleyemez; sitede gösterilmeyen alanlar API'den de okunmasın",
+        bedel: "Yönetici ve vakanın firması tam satırı ayrı bir fonksiyonla okur; iki okuma yolu",
+      },
+      {
+        secim: "Paylaşım önizlemesi Edge Function'da, en çok 1,5 sn beklemeyle",
+        neden: "Her fikir aynı HTML dosyası; WhatsApp, X ve arama motorları fikrin kendi başlığını görsün",
+        bedel: "Beklenmedik durumda düz sayfa gider ve önizleme genel kalır",
+      },
+    ],
+  },
+  "fuse-and-fall": {
+    ozet: "Katmanlı TypeScript oyunu: saf kural çekirdeği, fizik Matter.js port'unun arkasında, sabit adımlı deterministik döngü; Vite + PWA, Android için Capacitor.",
+    katmanlar: [
+      "core — saf oyun kuralları: seviye şeması, oturum, puanlama, ilerleme, port'lar; tarayıcıyı ve Matter.js'i bilmez",
+      "infrastructure — port uygulamaları: Matter.js fizik, localStorage kayıt",
+      "presentation — Canvas 2D çizim, efektler, sentez ses, DOM arayüzü",
+      "content — seviye JSON'ları (tools/genlevels.py üretir), şehirler, üçüncü yıldız hedefleri",
+      "app — bileşim kökü, 1/60 sn sabit adımlı oyun döngüsü, ekran akışı",
+      "Dağıtım — service worker'lı Vite derlemesi bu sitede /oyunlar/ altında; Android'de Capacitor kabuğu",
+    ],
+    kararlar: [
+      {
+        secim: "Bağımlılıklar içe doğru akar, ESLint ile zorlanır",
+        neden: "Kurallar fizik motorundan ve tarayıcıdan bağımsız test edilsin; efektler olay dinler, kurallar efekt çağırmaz",
+        bedel: "Port ve adaptör katmanı için ek kod (çıkarım)",
+      },
+      {
+        secim: "Fizik 1/60 sn sabit adımla, çizim değişken hızla (accumulator)",
+        neden: "Aynı yerleşim aynı sonucu versin; tekrar izleme kayıt tutmadan yeniden simüle eder",
+        bedel: "Karede en çok 6 adım; çok yavaş cihazda simülasyon gerçek zamanın gerisine düşer (çıkarım)",
+      },
+      {
+        secim: "Görevler Python üreticisinden, her biri kayıtlı çözümüyle testte oynanır",
+        neden: "Her görevin gerçek fizikle kazanılabildiği CI'da kanıtlansın; denge yakın ıskalarla ölçülür",
+        bedel: "İki araç zinciri (Python + Node); görev değişince JSON yeniden üretilir",
+      },
+      {
+        secim: "Web sürümü ayrı sunucuda değil, portföy sitesinde",
+        neden: "Ek barındırma yok; yayına çıkış portföy PR'ının birleşmesi",
+        bedel: "Adres index.html ile bitmeli (Next.js sondaki /'ı siler); güvenlik başlıkları portföyden gelir",
+      },
+    ],
+  },
+  "gms-toptan": {
+    ozet: "Monorepo: NestJS + Prisma API (Render) ve katalog sitesiyle yönetim panelini tek Next.js uygulamasında sunan web (Netlify); veri Neon Postgres'te.",
+    katmanlar: [
+      "apps/web, site — herkese açık katalog, kademeli fiyat, sipariş talebi, WhatsApp özeti, Excel fiyat listesi",
+      "apps/web, panel — aynı uygulamada /yonetim altında, ayrı tasarım belirteçleriyle",
+      "apps/api — NestJS modülleri (katalog, ürün, stok, fatura, talep, müşteri, pazarlamacı, medya); panel uçları JWT'li, /katalog herkese açık",
+      "Veri — Prisma + PostgreSQL (Neon); migration her dağıtımda prisma migrate deploy ile",
+      "Medya — ürün fotoğrafları Cloudinary'de (CDN), sınırlı sayıda boyutta",
+      "Otomasyon — CI'da lint, tip, test ve build; gece şifreli veritabanı yedeği; Playwright + axe uçtan uca testleri",
+    ],
+    kararlar: [
+      {
+        secim: "Sipariş tutarı sunucuda yeniden hesaplanır",
+        neden: "İstemciden gelen fiyata güvenilmez; talep ürün ve kademe verisinden hesaplanır",
+        bedel: "Kademe mantığı hem web'de (gösterim) hem API'de (talep) var",
+      },
+      {
+        secim: "Ücretsiz katmanlar: Netlify + Render + Neon",
+        neden: "Hedef sıfır işletme maliyeti",
+        bedel: "Render boşta uyur (10 dakikada bir keep-alive işi); Neon'un 0,5 GB sınırı yüzünden fotoğraflar Cloudinary'de",
+      },
+      {
+        secim: "Site katalog yanıtlarını önbelleğe alır, panel değişince yeniler",
+        neden: "Katalog hızlı açılsın, panelde yapılan değişiklik hemen görünsün",
+        bedel: "API ile site arasında paylaşılan bir anahtar gerekir; yoksa site en geç 30 sn'de güncellenir",
+      },
+      {
+        secim: "Her gece şifreli veritabanı yedeği GitHub Actions'ta",
+        neden: "Neon ücretsiz planının geri dönüş penceresi kısa, günlük yedeğin yerini tutmaz",
+        bedel: "Yedek 30 gün saklanır; şifre çözme parolası kaybolursa yedek açılmaz",
       },
     ],
   },

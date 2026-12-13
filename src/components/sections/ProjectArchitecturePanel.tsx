@@ -11,7 +11,7 @@ type ProjectArchitecturePanelProps = {
 };
 
 /**
- * Canlı olmayan projeler için "Mimari" penceresi. Aç/kapa, Esc, arka plana tıklama ve kaydırma
+ * Her projenin "Mimari" penceresi. Aç/kapa, Esc, arka plana tıklama ve kaydırma
  * kilidi ProjectSimulator ile aynı; ek olarak odak pencereye taşınır, Tab pencerenin içinde döner
  * ve kapanınca odak pencereyi açan düğmeye geri döner.
  */

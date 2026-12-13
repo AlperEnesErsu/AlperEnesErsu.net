@@ -16,15 +16,29 @@ import {
 import { type RepoStats } from "@/lib/github";
 import { ProjectSimulator } from "@/components/sections/ProjectSimulator";
 import { ProjectArchitecturePanel } from "@/components/sections/ProjectArchitecturePanel";
+import {
+  CardMedia,
+  ProjectLightbox,
+  type OpenLightbox,
+} from "@/components/sections/ProjectGallery";
 
-/** Kart hangi pencereyi açar: canlı projede simülatör, diğerlerinde mimari anlatımı. */
+/**
+ * Kartın açabileceği pencereler: simülatörü olan projede "Deneyimle", mimari içeriği olan projede
+ * "Mimari". İkisi de varsa iki düğme yan yana durur.
+ */
 type PanelMode = "simulate" | "architecture";
 
-function panelModeOf(project: Project): PanelMode | null {
-  if (project.simulate) return "simulate";
-  if (project.architecture) return "architecture";
-  return null;
+function panelModesOf(project: Project): PanelMode[] {
+  const modes: PanelMode[] = [];
+  if (project.simulate) modes.push("simulate");
+  if (project.architecture) modes.push("architecture");
+  return modes;
 }
+
+const modeLabel: Record<PanelMode, string> = {
+  simulate: "Deneyimle",
+  architecture: "Mimari",
+};
 
 type OpenPanel = (project: Project, mode: PanelMode) => void;
 
@@ -126,39 +140,20 @@ function Stats({ stats }: { stats: RepoStats | null }) {
   );
 }
 
-function ProjectImage({ project }: { project: Project }) {
-  if (project.image) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={project.image}
-        alt={`${project.title} ekran görüntüsü`}
-        loading="lazy"
-        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-      />
-    );
-  }
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-accent/15 via-surface to-accent-strong/15">
-      <span className="font-display text-6xl font-bold text-foreground/15">
-        {project.title.charAt(0)}
-      </span>
-    </div>
-  );
-}
-
 function FeaturedProject({
   project,
   stats,
   flip,
   onOpen,
+  onOpenLightbox,
 }: {
   project: Project;
   stats: RepoStats | null;
   flip: boolean;
   onOpen: OpenPanel;
+  onOpenLightbox: OpenLightbox;
 }) {
-  const mode = panelModeOf(project);
+  const modes = panelModesOf(project);
   // Telefonda kart kısa kalsın: ilk paragraf birkaç satırla, kalanı "Devamını oku" ile açılır.
   const [acik, setAcik] = useState(false);
   const fazlaEtiket = Math.max(0, project.tech.length - 4);
@@ -170,7 +165,7 @@ function FeaturedProject({
             flip ? "md:order-2" : ""
           }`}
         >
-          <ProjectImage project={project} />
+          <CardMedia project={project} onOpenLightbox={onOpenLightbox} />
         </div>
 
         <div className={flip ? "md:order-1" : ""}>
@@ -237,17 +232,18 @@ function FeaturedProject({
           </ul>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            {mode && (
+            {modes.map((mode) => (
               <button
+                key={mode}
                 type="button"
                 onClick={() => onOpen(project, mode)}
                 aria-haspopup="dialog"
                 className="inline-flex h-10 items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-5 text-sm font-medium text-accent transition-colors hover:bg-accent/15 cursor-pointer"
               >
-                <span>{mode === "simulate" ? "Deneyimle" : "Mimari"}</span>
+                <span>{modeLabel[mode]}</span>
                 <ArrowIcon />
               </button>
-            )}
+            ))}
 
             {project.play && (
               <a
@@ -306,39 +302,60 @@ function ArchiveCard({
   project,
   stats,
   onOpen,
+  onOpenLightbox,
 }: {
   project: Project;
   stats: RepoStats | null;
   onOpen: OpenPanel;
+  onOpenLightbox: OpenLightbox;
 }) {
-  const mode = panelModeOf(project);
-  // Açacak penceresi olmayan kart tıklanabilir görünmez.
-  const Card = mode ? "button" : "div";
+  const modes = panelModesOf(project);
+  const gallery = project.gallery;
+  const cover = gallery?.[0]?.src ?? project.image;
   return (
-    <Card
-      {...(mode
-        ? { type: "button" as const, onClick: () => onOpen(project, mode), "aria-haspopup": "dialog" as const }
-        : {})}
-      className={`flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface card-elevated p-5 text-left transition-colors group ${
-        mode ? "hover:border-accent/40 hover:bg-surface cursor-pointer" : ""
-      }`}
-    >
-      {project.image && (
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-surface card-elevated p-5 text-left transition-colors hover:border-accent/40">
+      {cover && (
         <div className="relative -mx-5 -mt-5 mb-4 aspect-video overflow-hidden rounded-t-2xl border-b border-border bg-surface-2 w-[calc(100%+2.5rem)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={project.image}
-            alt={`${project.title} görseli`}
-            loading="lazy"
-            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-          />
-          <span className="absolute right-3 top-3 rounded-full bg-background/80 px-2.5 py-1 text-xs text-muted backdrop-blur">
+          {gallery ? (
+            <button
+              type="button"
+              onClick={() => onOpenLightbox(project, 0)}
+              aria-haspopup="dialog"
+              aria-label={`${project.title} görsellerini büyüt (${gallery.length} görsel)`}
+              className="block h-full w-full cursor-zoom-in"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cover}
+                alt=""
+                loading="lazy"
+                className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </button>
+          ) : (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cover}
+              alt={`${project.title} görseli`}
+              loading="lazy"
+              className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          )}
+          <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-background/80 px-2.5 py-1 text-xs text-muted backdrop-blur">
             {statusLabel[project.status]}
           </span>
+          {gallery && gallery.length > 1 && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-foreground/70 px-2.5 py-1 text-xs font-medium tabular-nums text-white backdrop-blur"
+            >
+              1/{gallery.length}
+            </span>
+          )}
         </div>
       )}
       <div className="flex items-center justify-between gap-3 w-full">
-        <h4 className="font-display text-base font-semibold text-foreground group-hover:text-accent transition-colors">
+        <h4 className="font-display text-base font-semibold text-foreground">
           {project.title}
         </h4>
         {project.github && (
@@ -346,7 +363,6 @@ function ArchiveCard({
             href={project.github}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()} // GitHub'a tıklanınca pencere açılmasın
             className="text-muted hover:text-foreground transition-colors"
             aria-label={`${project.title} GitHub reposu`}
           >
@@ -357,28 +373,37 @@ function ArchiveCard({
       <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
         {project.tagline}
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 w-full">
-        <ul className="flex flex-wrap gap-1.5">
-          {project.tech.slice(0, 3).map((t) => (
-            <li
-              key={t}
-              className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-muted"
-            >
-              {t}
-            </li>
-          ))}
-        </ul>
-        <span className="inline-flex items-center gap-3">
+      <ul className="mt-4 flex flex-wrap gap-1.5">
+        {project.tech.slice(0, 3).map((t) => (
+          <li
+            key={t}
+            className="rounded-full border border-border bg-background px-2.5 py-0.5 text-xs text-muted"
+          >
+            {t}
+          </li>
+        ))}
+      </ul>
+      {(modes.length > 0 || stats) && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 w-full">
+          <span className="inline-flex flex-wrap items-center gap-2">
+            {modes.map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => onOpen(project, mode)}
+                aria-haspopup="dialog"
+                aria-label={`${project.title}: ${modeLabel[mode]}`}
+                className="inline-flex h-8 items-center gap-1 rounded-full border border-accent/40 bg-accent/5 px-3 text-xs font-medium text-accent transition-colors hover:bg-accent/15 cursor-pointer"
+              >
+                {modeLabel[mode]}
+                <ArrowIcon />
+              </button>
+            ))}
+          </span>
           <Stats stats={stats} />
-          {mode && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/5 px-2.5 py-0.5 text-xs font-medium text-accent">
-              {mode === "simulate" ? "Deneyimle" : "Mimari"}
-              <ArrowIcon />
-            </span>
-          )}
-        </span>
-      </div>
-    </Card>
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -389,6 +414,8 @@ type ProjectsClientProps = {
 export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
   const [active, setActive] = useState<{ project: Project; mode: PanelMode } | null>(null);
   const openPanel: OpenPanel = (project, mode) => setActive({ project, mode });
+  const [lightbox, setLightbox] = useState<{ project: Project; index: number } | null>(null);
+  const openLightbox: OpenLightbox = (project, index) => setLightbox({ project, index });
   // Pencereler body'ye taşınır: bölüm kapsayıcısının `relative z-10` yığın bağlamı içinde
   // kalınca sabit üst menü (z-50) pencerenin üstüne çıkıyordu. Sunucuda body yok.
   const onClient = useSyncExternalStore(
@@ -434,6 +461,7 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
                 stats={statsBySlug[project.slug] ?? null}
                 flip={i % 2 === 1}
                 onOpen={openPanel}
+                onOpenLightbox={openLightbox}
               />
             ))}
           </div>
@@ -448,6 +476,7 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
             stats={statsBySlug[project.slug] ?? null}
             flip={i % 2 === 1}
             onOpen={openPanel}
+            onOpenLightbox={openLightbox}
           />
         ))}
       </div>
@@ -508,6 +537,7 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
                     project={project}
                     stats={statsBySlug[project.slug] ?? null}
                     onOpen={openPanel}
+                    onOpenLightbox={openLightbox}
                   />
                 </motion.div>
               ))}
@@ -543,6 +573,15 @@ export function ProjectsClient({ statsBySlug }: ProjectsClientProps) {
                 project={active.project}
                 architecture={active.project.architecture}
                 onClose={() => setActive(null)}
+              />
+            )}
+            {lightbox?.project.gallery && (
+              <ProjectLightbox
+                key={`galeri-${lightbox.project.slug}`}
+                project={lightbox.project}
+                images={lightbox.project.gallery}
+                startIndex={lightbox.index}
+                onClose={() => setLightbox(null)}
               />
             )}
           </AnimatePresence>,
